@@ -81,7 +81,8 @@ jobs:
 
   build:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -103,7 +104,8 @@ jobs:
 
   spark:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -114,7 +116,8 @@ jobs:
 
   flink:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -125,7 +128,8 @@ jobs:
 
   trino:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -136,7 +140,8 @@ jobs:
 
   iceberg_rest_trino:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -147,7 +152,8 @@ jobs:
 
   python:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -158,7 +164,8 @@ jobs:
 
   frontend:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -169,7 +176,8 @@ jobs:
 
   access_control:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -180,7 +188,8 @@ jobs:
 
   idp_basic:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -191,7 +200,8 @@ jobs:
 
   mcp:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -202,7 +212,8 @@ jobs:
 
   maintenance:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -213,7 +224,8 @@ jobs:
 
   tms:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -224,7 +236,8 @@ jobs:
 
   web_ui:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -235,7 +248,8 @@ jobs:
 
   charts:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -246,7 +260,8 @@ jobs:
 
   contrib_catalog:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -257,7 +272,8 @@ jobs:
 
   asf_allowlist:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    # Experiment branch: run only BackendIT.
+    if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}

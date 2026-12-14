@@ -91,6 +91,19 @@ jobs:
           [ -s "$deb" ] || { echo "Could not download $deb from any mirror" >&2; exit 1; }
           sudo dpkg -i "$deb"
 
+      - name: Start resource sampler (experiment)
+        run: |
+          # Every 10 s: host memory, Java RSS and per-container memory, matched later to the
+          # [TEST-TIMING] task boundaries in the job log.
+          nproc; free -m
+          nohup bash -c 'while true; do
+            ts=$(date -u +%s)
+            free -m | awk -v t="$ts" '"'"'/^Mem:/{print t, "HOST total="$2, "used="$3, "avail="$7}'"'"'
+            ps -C java -o rss= | awk -v t="$ts" '"'"'{s+=$1} END{print t, "JAVA rssMB="int(s/1024)}'"'"'
+            docker stats --no-stream --format "{{.Name}}|{{.Image}}|{{.MemUsage}}" | sed "s/^/$ts CTR /"
+            sleep 10
+          done' > "$RUNNER_TEMP/resource-usage.log" 2>&1 &
+
       - name: Backend Integration Test (JDK${{ inputs.java-version }}-${{ inputs.test-mode }}-${{ inputs.backend }})
         id: integrationTest
         run: |
@@ -131,3 +144,12 @@ jobs:
             catalogs/**/*.tar
             distribution/**/*.log
             distribution/**/*.out
+
+      - name: Upload resource usage and JUnit XML (experiment)
+        uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: resource-usage-${{ inputs.java-version }}-${{ inputs.test-mode }}-${{ inputs.backend }}
+          path: |
+            ${{ runner.temp }}/resource-usage.log
+            **/build/test-results/test/*.xml
