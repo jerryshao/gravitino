@@ -34,6 +34,7 @@ import org.apache.gravitino.exceptions.ViewAlreadyExistsException;
 import org.apache.gravitino.integration.test.container.ContainerSuite;
 import org.apache.gravitino.integration.test.container.HiveContainer;
 import org.apache.gravitino.integration.test.util.BaseIT;
+import org.apache.gravitino.integration.test.util.ContainerGroup;
 import org.apache.gravitino.integration.test.util.GravitinoITUtils;
 import org.apache.gravitino.rel.Column;
 import org.apache.gravitino.rel.SQLRepresentation;
@@ -53,6 +54,7 @@ import org.testcontainers.containers.Container.ExecResult;
 /** Integration tests for Hive catalog view CRUD operations. */
 @Tag("gravitino-docker-test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ContainerGroup(1)
 public class CatalogHiveViewIT extends BaseIT {
 
   private static final String PROVIDER = "hive";
