@@ -23,7 +23,9 @@ import static org.testcontainers.shaded.org.awaitility.Awaitility.await;
 import static org.testcontainers.utility.MountableFile.forClasspathResource;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import java.io.File;
 import java.lang.management.ManagementFactory;
 import java.net.InetSocketAddress;
@@ -57,6 +59,9 @@ public class HiveContainer extends BaseContainer {
   /** Enables HMS schema resolution and metadata alters for the SerDe schema test fixtures. */
   public static final String ENABLE_SERDE_SCHEMA_TESTS = "ENABLE_SERDE_SCHEMA_TESTS";
 
+  /** Container setting that starts Hive without HiveServer2. */
+  static final String SKIP_HIVESERVER2 = "SKIP_HIVESERVER2";
+
   private static final int MYSQL_PORT = 3306;
   public static final int HDFS_DEFAULTFS_PORT = 9000;
   public static final int HIVE_METASTORE_PORT = 9083;
@@ -87,12 +92,13 @@ public class HiveContainer extends BaseContainer {
   @Override
   protected void setupContainer() {
     super.setupContainer();
-    if ("true".equals(container.getEnvMap().get(ENABLE_SERDE_SCHEMA_TESTS))) {
+    Map<String, String> env = container.getEnvMap();
+    if ("true".equals(env.get(ENABLE_SERDE_SCHEMA_TESTS))
+        || "true".equals(env.get(SKIP_HIVESERVER2))) {
       container.withCopyFileToContainer(
-          forClasspathResource("hive/enable-serde-schema-tests.sh"),
-          "/tmp/enable-serde-schema-tests.sh");
+          forClasspathResource("hive/start-hive.sh"), "/tmp/start-hive.sh");
       container.withCreateContainerCmdModifier(
-          command -> command.withEntrypoint("/bin/bash", "/tmp/enable-serde-schema-tests.sh"));
+          command -> command.withEntrypoint("/bin/bash", "/tmp/start-hive.sh"));
     }
     withLogConsumer(new PrintingContainerLog(format("%-14s| ", "HiveContainer-" + hostName)));
   }
@@ -272,8 +278,33 @@ public class HiveContainer extends BaseContainer {
 
     @Override
     public HiveContainer build() {
+      Set<Integer> ports = exposePorts;
+      Map<String, String> env = envVars;
+      if (skipsHiveServer2(System.getenv(), envVars)) {
+        ports = Sets.difference(exposePorts, ImmutableSet.of(HIVE_SERVICE_PORT)).immutableCopy();
+        env =
+            ImmutableMap.<String, String>builder()
+                .putAll(envVars)
+                .put(SKIP_HIVESERVER2, "true")
+                .build();
+      }
       return new HiveContainer(
-          generateImageName(), hostName, exposePorts, extraHosts, filesToMount, envVars, network);
+          generateImageName(), hostName, ports, extraHosts, filesToMount, env, network);
     }
+  }
+
+  /**
+   * Returns whether a Hive container is started without HiveServer2. Ranger and SQL standard
+   * authorization containers keep it, because their plugins live in HiveServer2.
+   *
+   * @param jvmEnv the environment of the test JVM
+   * @param containerEnv the environment variables of the container
+   * @return true if HiveServer2 is skipped
+   */
+  @VisibleForTesting
+  static boolean skipsHiveServer2(Map<String, String> jvmEnv, Map<String, String> containerEnv) {
+    return SharedContainers.skipHiveServer2(jvmEnv)
+        && !containerEnv.containsKey(ENABLE_SQL_BASE_AUTHORIZATION)
+        && containerEnv.keySet().stream().noneMatch(key -> key.contains("RANGER"));
   }
 }

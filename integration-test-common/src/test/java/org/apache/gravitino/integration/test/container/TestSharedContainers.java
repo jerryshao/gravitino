@@ -65,4 +65,20 @@ public class TestSharedContainers {
     Assertions.assertFalse(HiveContainer.createdBefore("2026-12-14T04:00:01.5Z", jvmStart));
     Assertions.assertFalse(HiveContainer.createdBefore(null, jvmStart));
   }
+
+  @Test
+  void testSkipsHiveServer2() {
+    Map<String, String> skip = ImmutableMap.of(SharedContainers.SKIP_HIVESERVER2_ENV, "true");
+    Assertions.assertTrue(HiveContainer.skipsHiveServer2(skip, ImmutableMap.of()));
+    Assertions.assertTrue(
+        HiveContainer.skipsHiveServer2(
+            skip, ImmutableMap.of(HiveContainer.HIVE_RUNTIME_VERSION, HiveContainer.HIVE3)));
+    Assertions.assertFalse(HiveContainer.skipsHiveServer2(ImmutableMap.of(), ImmutableMap.of()));
+    Assertions.assertFalse(
+        HiveContainer.skipsHiveServer2(
+            skip, ImmutableMap.of(HiveContainer.ENABLE_SQL_BASE_AUTHORIZATION, "true")));
+    Assertions.assertFalse(
+        HiveContainer.skipsHiveServer2(
+            skip, ImmutableMap.of(RangerContainer.DOCKER_ENV_RANGER_SERVER_URL, "http://ranger")));
+  }
 }

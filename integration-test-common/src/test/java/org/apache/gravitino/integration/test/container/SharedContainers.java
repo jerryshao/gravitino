@@ -46,6 +46,11 @@ final class SharedContainers {
 
   static final String KERBEROS_HIVE_SLOT = "kerberos-hive";
 
+  static final String HIVE_SLOT = "hive";
+
+  /** Set to {@code true} to start Hive containers without HiveServer2, which no test uses. */
+  static final String SKIP_HIVESERVER2_ENV = "GRAVITINO_IT_SKIP_HIVESERVER2";
+
   private SharedContainers() {}
 
   /**
@@ -60,6 +65,16 @@ final class SharedContainers {
     return network == null
         && "true".equalsIgnoreCase(env.get(ENABLED_ENV))
         && "true".equalsIgnoreCase(env.get(TESTCONTAINERS_REUSE_ENV));
+  }
+
+  /**
+   * Returns whether Hive containers are started without HiveServer2.
+   *
+   * @param env the environment of the test JVM
+   * @return true if HiveServer2 is skipped
+   */
+  static boolean skipHiveServer2(Map<String, String> env) {
+    return "true".equalsIgnoreCase(env.get(SKIP_HIVESERVER2_ENV));
   }
 
   /**

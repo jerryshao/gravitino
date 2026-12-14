@@ -116,6 +116,8 @@ public class ContainerSuite implements Closeable {
 
   // The environment variables the running `hiveContainer` was started with.
   private static volatile Map<String, String> hiveContainerEnv = ImmutableMap.of();
+  // Whether hiveContainer is kept running for the next test task instead of closed.
+  private static volatile boolean hiveContainerShared;
 
   // The environment variables the running `hiveContainerWithS3` was started with.
   private static volatile Map<String, String> hiveContainerWithS3Env = ImmutableMap.of();
@@ -194,10 +196,14 @@ public class ContainerSuite implements Closeable {
                 .withHostName("gravitino-ci-hive")
                 .withEnvVars(envVars)
                 .withNetwork(network);
-        HiveContainer container = closer.register(hiveBuilder.build());
-        container.start();
+        // Only the default settings are shared: every module that shares the container must ask
+        // for the same one.
+        boolean shared = env.isEmpty() && SharedContainers.enabled(System.getenv(), network);
+        HiveContainer container =
+            startMaybeShared(hiveBuilder.build(), shared, SharedContainers.HIVE_SLOT);
         hiveContainer = container;
         hiveContainerEnv = envVars;
+        hiveContainerShared = shared;
       }
     }
   }
@@ -301,23 +307,8 @@ public class ContainerSuite implements Closeable {
           // Only the default settings are shared: every module that shares the container must
           // ask for the same one.
           boolean shared = envVars.isEmpty() && SharedContainers.enabled(System.getenv(), network);
-          HiveContainer container = hiveBuilder.build();
-          if (shared) {
-            container.shareWithLaterTestTasks(
-                SharedContainers.KERBEROS_HIVE_SLOT, SharedContainers.scope(System.getenv()));
-          } else {
-            closer.register(container);
-          }
-          try {
-            container.start();
-          } catch (RuntimeException e) {
-            if (shared) {
-              // Later test tasks skip the status check of a shared container, so never leave one
-              // that failed it.
-              container.close();
-            }
-            throw e;
-          }
+          HiveContainer container =
+              startMaybeShared(hiveBuilder.build(), shared, SharedContainers.KERBEROS_HIVE_SLOT);
           kerberosHiveContainer = container;
           kerberosHiveContainerShared = shared;
         }
@@ -1066,6 +1057,29 @@ public class ContainerSuite implements Closeable {
     return effective;
   }
 
+  /**
+   * Starts a container. A shared one is kept for later test tasks instead of being registered with
+   * the closer, and is removed if it fails to start, because later test tasks skip its status
+   * check.
+   */
+  private static HiveContainer startMaybeShared(
+      HiveContainer container, boolean shared, String slot) {
+    if (shared) {
+      container.shareWithLaterTestTasks(slot, SharedContainers.scope(System.getenv()));
+    } else {
+      closer.register(container);
+    }
+    try {
+      container.start();
+    } catch (RuntimeException e) {
+      if (shared) {
+        container.close();
+      }
+      throw e;
+    }
+    return container;
+  }
+
   private static void stopHiveContainer() {
     if (hiveContainer != null) {
       // close() also copies the container's logs to the CI artifacts. Unregister it first, so that
@@ -1074,6 +1088,7 @@ public class ContainerSuite implements Closeable {
       hiveContainer.close();
       hiveContainer = null;
       hiveContainerEnv = ImmutableMap.of();
+      hiveContainerShared = false;
     }
   }
 
@@ -1095,6 +1110,7 @@ public class ContainerSuite implements Closeable {
       mySQLVersion5Container = null;
       hiveContainer = null;
       hiveContainerEnv = ImmutableMap.of();
+      hiveContainerShared = false;
       hiveContainerWithS3 = null;
       hiveContainerWithS3Env = ImmutableMap.of();
       hiveRangerContainer = null;
@@ -1119,17 +1135,24 @@ public class ContainerSuite implements Closeable {
    * and the next test task starts a new one.
    */
   private static void closeOrKeepSharedContainers() {
-    if (kerberosHiveContainer == null || !kerberosHiveContainerShared) {
-      return;
+    if (hiveContainer != null && hiveContainerShared) {
+      closeOrKeep(hiveContainer);
     }
+    if (kerberosHiveContainer != null && kerberosHiveContainerShared) {
+      closeOrKeep(kerberosHiveContainer);
+    }
+  }
+
+  private static void closeOrKeep(HiveContainer container) {
     if (TestFailureRecorder.anyFailed()) {
-      LOG.info("A test failed, so the shared Kerberos Hive container is removed");
-      kerberosHiveContainer.close();
+      LOG.info("A test failed, so the shared container {} is removed", container.getHostName());
+      container.close();
     } else {
-      kerberosHiveContainer.copyHiveLog();
+      container.copyHiveLog();
       LOG.info(
-          "Keeping the shared Kerberos Hive container {} for the next test task",
-          kerberosHiveContainer.getContainer().getContainerId());
+          "Keeping the shared container {} ({}) for the next test task",
+          container.getHostName(),
+          container.getContainer().getContainerId());
     }
   }
 
