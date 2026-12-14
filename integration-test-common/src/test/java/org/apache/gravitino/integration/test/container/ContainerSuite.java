@@ -54,6 +54,7 @@ import org.apache.gravitino.integration.test.util.CommandExecutor;
 import org.apache.gravitino.integration.test.util.ITUtils;
 import org.apache.gravitino.integration.test.util.ProcessData;
 import org.apache.gravitino.integration.test.util.TestDatabaseName;
+import org.apache.gravitino.integration.test.util.TestFailureRecorder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.DockerClientFactory;
@@ -85,6 +86,8 @@ public class ContainerSuite implements Closeable {
   private static volatile KafkaContainer kafkaContainer;
   private static volatile DorisContainer dorisContainer;
   private static volatile HiveContainer kerberosHiveContainer;
+  // Whether kerberosHiveContainer is kept running for the next test task instead of closed.
+  private static volatile boolean kerberosHiveContainerShared;
   private static volatile HiveContainer sqlBaseHiveContainer;
   private static volatile StarRocksContainer starRocksContainer;
   private static volatile MySQLContainer mySQLContainer;
@@ -295,9 +298,19 @@ public class ContainerSuite implements Closeable {
                   .withKerberosEnabled(true)
                   .withEnvVars(envVars)
                   .withNetwork(network);
-          HiveContainer container = closer.register(hiveBuilder.build());
+          // Only the default settings are shared: every module that shares the container must
+          // ask for the same one.
+          boolean shared = envVars.isEmpty() && SharedContainers.enabled(System.getenv(), network);
+          HiveContainer container = hiveBuilder.build();
+          if (shared) {
+            container.shareWithLaterTestTasks(
+                SharedContainers.KERBEROS_HIVE_SLOT, SharedContainers.scope(System.getenv()));
+          } else {
+            closer.register(container);
+          }
           container.start();
           kerberosHiveContainer = container;
+          kerberosHiveContainerShared = shared;
         }
       }
     }
@@ -1067,6 +1080,7 @@ public class ContainerSuite implements Closeable {
   @Override
   public void close() throws IOException {
     try {
+      closeOrKeepSharedContainers();
       closer.close();
       mySQLContainer = null;
       mySQLVersion5Container = null;
@@ -1082,10 +1096,31 @@ public class ContainerSuite implements Closeable {
       dorisContainer = null;
       dorisContainerMap.clear();
       kerberosHiveContainer = null;
+      kerberosHiveContainerShared = false;
       sqlBaseHiveContainer = null;
       pgContainerMap.clear();
     } catch (Exception e) {
       LOG.error("Failed to close ContainerEnvironment", e);
+    }
+  }
+
+  /**
+   * Keeps the shared containers running for the next test task, after copying their logs, unless a
+   * test failed in this JVM: a failure may have left a container in a bad state, so it is removed
+   * and the next test task starts a new one.
+   */
+  private static void closeOrKeepSharedContainers() {
+    if (kerberosHiveContainer == null || !kerberosHiveContainerShared) {
+      return;
+    }
+    if (TestFailureRecorder.anyFailed()) {
+      LOG.info("A test failed, so the shared Kerberos Hive container is removed");
+      kerberosHiveContainer.close();
+    } else {
+      kerberosHiveContainer.copyHiveLog();
+      LOG.info(
+          "Keeping the shared Kerberos Hive container {} for the next test task",
+          kerberosHiveContainer.getContainer().getContainerId());
     }
   }
 

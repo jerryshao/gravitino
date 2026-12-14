@@ -106,7 +106,7 @@ public class HiveContainer extends BaseContainer {
     super.close();
   }
 
-  private void copyHiveLog() {
+  void copyHiveLog() {
     try {
       String destPath = System.getenv("IT_PROJECT_DIR");
       LOG.info("Copy Hive log file to {}", destPath);
