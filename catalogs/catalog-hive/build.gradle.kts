@@ -199,6 +199,13 @@ tasks.test {
   } else {
     dependsOn(tasks.jar)
   }
+
+  // Run the classes that need the same Hive container one after another, so each container
+  // (Hive 2, Hive 3, Hive with cloud storage) starts once.
+  systemProperty(
+    "junit.jupiter.testclass.order.default",
+    "org.apache.gravitino.integration.test.util.ContainerGroupOrderer"
+  )
 }
 
 tasks.getByName("generateMetadataFileForMavenJavaPublication") {
