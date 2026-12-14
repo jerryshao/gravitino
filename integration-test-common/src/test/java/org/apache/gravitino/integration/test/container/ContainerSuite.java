@@ -308,7 +308,16 @@ public class ContainerSuite implements Closeable {
           } else {
             closer.register(container);
           }
-          container.start();
+          try {
+            container.start();
+          } catch (RuntimeException e) {
+            if (shared) {
+              // Later test tasks skip the status check of a shared container, so never leave one
+              // that failed it.
+              container.close();
+            }
+            throw e;
+          }
           kerberosHiveContainer = container;
           kerberosHiveContainerShared = shared;
         }

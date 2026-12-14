@@ -100,7 +100,8 @@ jobs:
             ts=$(date -u +%s)
             free -m | awk -v t="$ts" '"'"'/^Mem:/{print t, "HOST total="$2, "used="$3, "avail="$7}'"'"'
             ps -C java -o rss= | awk -v t="$ts" '"'"'{s+=$1} END{print t, "JAVA rssMB="int(s/1024)}'"'"'
-            docker stats --no-stream --format "{{.Name}}|{{.Image}}|{{.MemUsage}}" | sed "s/^/$ts CTR /"
+            docker stats --no-stream --format "{{.Name}}|{{.MemUsage}}" | sed "s/^/$ts CTR /"
+            docker ps --format "{{.Names}}|{{.Image}}" | sed "s/^/$ts PS /"
             sleep 10
           done' > "$RUNNER_TEMP/resource-usage.log" 2>&1 &
 

@@ -19,6 +19,7 @@
 package org.apache.gravitino.integration.test.container;
 
 import com.google.common.collect.ImmutableMap;
+import java.time.Instant;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -55,5 +56,13 @@ public class TestSharedContainers {
     Assertions.assertEquals(
         "42-1-deploy-mysql",
         SharedContainers.scope(ImmutableMap.of(SharedContainers.SCOPE_ENV, "42-1-deploy-mysql")));
+  }
+
+  @Test
+  void testCreatedBeforeThisJvm() {
+    long jvmStart = Instant.parse("2026-12-14T04:00:00Z").toEpochMilli();
+    Assertions.assertTrue(HiveContainer.createdBefore("2026-12-14T03:59:59.123456789Z", jvmStart));
+    Assertions.assertFalse(HiveContainer.createdBefore("2026-12-14T04:00:01.5Z", jvmStart));
+    Assertions.assertFalse(HiveContainer.createdBefore(null, jvmStart));
   }
 }

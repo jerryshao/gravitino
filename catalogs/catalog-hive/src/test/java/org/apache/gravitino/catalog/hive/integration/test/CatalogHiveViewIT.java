@@ -73,8 +73,13 @@ public class CatalogHiveViewIT extends BaseIT {
   @BeforeAll
   public void setup() throws Exception {
     super.startIntegrationTest();
+    // Same settings as CatalogHive2IT, so this class reuses its Hive container.
     containerSuite.startHiveContainer(
-        ImmutableMap.of(HiveContainer.HIVE_RUNTIME_VERSION, HiveContainer.HIVE2));
+        ImmutableMap.of(
+            HiveContainer.HIVE_RUNTIME_VERSION,
+            HiveContainer.HIVE2,
+            HiveContainer.ENABLE_SERDE_SCHEMA_TESTS,
+            "true"));
 
     metalakeName = GravitinoITUtils.genRandomName("hive_view_it_metalake");
     catalogName = GravitinoITUtils.genRandomName("hive_view_it_catalog");

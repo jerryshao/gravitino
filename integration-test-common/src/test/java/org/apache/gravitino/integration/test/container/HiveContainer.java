@@ -22,10 +22,13 @@ import static java.lang.String.format;
 import static org.testcontainers.shaded.org.awaitility.Awaitility.await;
 import static org.testcontainers.utility.MountableFile.forClasspathResource;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import java.io.File;
+import java.lang.management.ManagementFactory;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -97,7 +100,27 @@ public class HiveContainer extends BaseContainer {
   @Override
   public void start() {
     super.start();
+    String created = container.getContainerInfo().getCreated();
+    if (createdBefore(created, ManagementFactory.getRuntimeMXBean().getStartTime())) {
+      // Testcontainers reused a container that an earlier test task created and checked. A
+      // container whose check failed is removed, because the failure fails a test.
+      LOG.info("Skip the status check of the Hive container created at {}", created);
+      return;
+    }
     Preconditions.check("Hive container startup failed!", checkContainerStatus(15));
+  }
+
+  /**
+   * Returns whether a container was created before this JVM started, so an earlier test task
+   * started it.
+   *
+   * @param created the creation time Docker reports, in RFC 3339 format
+   * @param jvmStartMillis the start time of this JVM in milliseconds since the epoch
+   * @return true if the container is older than this JVM
+   */
+  @VisibleForTesting
+  static boolean createdBefore(String created, long jvmStartMillis) {
+    return created != null && Instant.parse(created).toEpochMilli() < jvmStartMillis;
   }
 
   @Override
@@ -137,6 +160,7 @@ public class HiveContainer extends BaseContainer {
   protected boolean checkContainerStatus(int retryLimit) {
     await()
         .atMost(150, TimeUnit.SECONDS)
+        .pollDelay(0, TimeUnit.SECONDS)
         .pollInterval(150 / retryLimit, TimeUnit.SECONDS)
         .until(
             () -> {
@@ -168,6 +192,7 @@ public class HiveContainer extends BaseContainer {
     // takes a long time.
     await()
         .atMost(120, TimeUnit.SECONDS)
+        .pollDelay(0, TimeUnit.SECONDS)
         .pollInterval(120 / retryLimit, TimeUnit.SECONDS)
         .until(
             () -> {
@@ -186,6 +211,7 @@ public class HiveContainer extends BaseContainer {
             + "salary String, destination String) ";
     await()
         .atMost(120, TimeUnit.SECONDS)
+        .pollDelay(0, TimeUnit.SECONDS)
         .pollInterval(120 / retryLimit, TimeUnit.SECONDS)
         .until(
             () -> {
