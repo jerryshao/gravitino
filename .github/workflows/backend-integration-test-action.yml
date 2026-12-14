@@ -91,33 +91,17 @@ jobs:
           [ -s "$deb" ] || { echo "Could not download $deb from any mirror" >&2; exit 1; }
           sudo dpkg -i "$deb"
 
-      - name: Start resource sampler (experiment)
-        run: |
-          # Every 10 s: host memory, Java RSS and per-container memory, matched later to the
-          # [TEST-TIMING] task boundaries in the job log.
-          nproc; free -m
-          nohup bash -c 'while true; do
-            ts=$(date -u +%s)
-            free -m | awk -v t="$ts" '"'"'/^Mem:/{print t, "HOST total="$2, "used="$3, "avail="$7}'"'"'
-            ps -C java -o rss= | awk -v t="$ts" '"'"'{s+=$1} END{print t, "JAVA rssMB="int(s/1024)}'"'"'
-            ps -C java -o rss=,args= | awk -v t="$ts" '"'"'{n="other"; if($0~/GradleDaemon/)n="gradle-daemon"; else if($0~/Kotlin[C]ompileDaemon/)n="kotlin-daemon"; else if($0~/GradleWorkerMain|Gradle Test Executor/)n="test-jvm"; else if($0~/GravitinoServer/)n="gravitino-server"; s[n]+=$1} END{for(k in s) print t, "JP", k"="int(s[k]/1024)}'"'"'
-            docker stats --no-stream --format "{{.Name}}|{{.MemUsage}}" | sed "s/^/$ts CTR /"
-            docker ps --format "{{.Names}}|{{.Image}}" | sed "s/^/$ts PS /"
-            sleep 10
-          done' > "$RUNNER_TEMP/resource-usage.log" 2>&1 &
-
       - name: Backend Integration Test (JDK${{ inputs.java-version }}-${{ inputs.test-mode }}-${{ inputs.backend }})
         id: integrationTest
         env:
-          # Experiment: keep the Hive and Kerberos Hive containers for the next test task (module),
-          # and start Hive without HiveServer2.
+          # Keep the Hive and Kerberos Hive containers running for the next Gradle test task, and
+          # start Hive without HiveServer2, which no test uses.
           GRAVITINO_IT_SHARED_CONTAINERS: 'true'
           GRAVITINO_IT_SKIP_HIVESERVER2: 'true'
           TESTCONTAINERS_REUSE_ENABLE: 'true'
           GRAVITINO_IT_SHARED_SCOPE: ${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.test-mode }}-${{ inputs.backend }}
         run: |
-          # Experiment: free the memory of the daemons the build step left behind, and run the
-          # tests with a smaller Gradle daemon.
+          # Free the memory of the Gradle and Kotlin daemons the build step left behind.
           ./gradlew --stop
           pkill -f '[K]otlinCompileDaemon' || true
           EXCLUDE_CONTRIB_TESTS=""
@@ -125,7 +109,7 @@ jobs:
             EXCLUDE_CONTRIB_TESTS="$EXCLUDE_CONTRIB_TESTS -x :catalogs-contrib:$module:test"
           done
 
-          ./gradlew -Dorg.gradle.jvmargs=-Xmx3g test :iceberg:iceberg-rest-server:experimentalTest -PskipTests -PtestMode=${{ inputs.test-mode }} -PjdbcBackend=${{ inputs.backend }} -PskipDockerTests=false -PskipWeb=true \
+          ./gradlew test :iceberg:iceberg-rest-server:experimentalTest -PskipTests -PtestMode=${{ inputs.test-mode }} -PjdbcBackend=${{ inputs.backend }} -PskipDockerTests=false -PskipWeb=true \
             -x :web:web:test -x :web:integration-test:test -x :web-v2:web:test -x :web-v2:integration-test:test -x :clients:client-python:test \
             -x :flink-connector:flink-common:test \
             -x :flink-connector:flink-1.19:test -x :flink-connector:flink-runtime-1.19:test \
@@ -158,17 +142,7 @@ jobs:
             distribution/**/*.log
             distribution/**/*.out
 
-      - name: Upload resource usage and JUnit XML (experiment)
-        uses: actions/upload-artifact@v7
-        if: ${{ always() }}
-        with:
-          name: resource-usage-${{ inputs.java-version }}-${{ inputs.test-mode }}-${{ inputs.backend }}
-          path: |
-            ${{ runner.temp }}/resource-usage.log
-            **/build/test-results/test/*.xml
-
-      - name: Remove shared test containers (experiment)
+      - name: Remove shared test containers
         if: ${{ always() }}
         run: |
-          docker ps -a --filter label=org.apache.gravitino.it.shared-slot --format '{{.ID}} {{.Image}} {{.Status}}'
           docker ps -aq --filter label=org.apache.gravitino.it.shared-slot | xargs -r docker rm -f

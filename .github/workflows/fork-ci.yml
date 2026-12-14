@@ -81,7 +81,7 @@ jobs:
 
   build:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -104,8 +104,7 @@ jobs:
 
   spark:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
-    if: false
+    if: needs.eligibility.outputs.valid == 'true'
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -116,8 +115,7 @@ jobs:
 
   flink:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
-    if: false
+    if: needs.eligibility.outputs.valid == 'true'
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -128,7 +126,7 @@ jobs:
 
   trino:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -140,7 +138,7 @@ jobs:
 
   iceberg_rest_trino:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -152,7 +150,7 @@ jobs:
 
   python:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -164,7 +162,7 @@ jobs:
 
   frontend:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -176,7 +174,7 @@ jobs:
 
   access_control:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -188,7 +186,7 @@ jobs:
 
   idp_basic:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -200,7 +198,7 @@ jobs:
 
   mcp:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -212,7 +210,7 @@ jobs:
 
   maintenance:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -224,7 +222,7 @@ jobs:
 
   tms:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -236,7 +234,7 @@ jobs:
 
   web_ui:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -248,7 +246,7 @@ jobs:
 
   charts:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -260,7 +258,7 @@ jobs:
 
   contrib_catalog:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
@@ -272,7 +270,7 @@ jobs:
 
   asf_allowlist:
     needs: eligibility
-    # Experiment branch: run only BackendIT.
+    # Experiment branch: run only BackendIT, SparkIT and FlinkIT.
     if: false
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}

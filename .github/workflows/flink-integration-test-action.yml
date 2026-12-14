@@ -73,6 +73,13 @@ jobs:
 
       - name: Flink Integration Test
         id: integrationTest
+        env:
+          # Keep the Hive and Kerberos Hive containers running for the next Gradle test task, and
+          # start Hive without HiveServer2, which no test uses.
+          GRAVITINO_IT_SHARED_CONTAINERS: 'true'
+          GRAVITINO_IT_SKIP_HIVESERVER2: 'true'
+          TESTCONTAINERS_REUSE_ENABLE: 'true'
+          GRAVITINO_IT_SHARED_SCOPE: ${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.java-version }}
         # run embedded mode and deploy mode integration tests for every supported Flink minor
         run: |
           for v in 1.19 1.20 2.1 2.2; do
@@ -103,3 +110,8 @@ jobs:
             distribution/package/logs/gravitino-server.log
             catalogs/**/*.log
             catalogs/**/*.tar
+
+      - name: Remove shared test containers
+        if: ${{ always() }}
+        run: |
+          docker ps -aq --filter label=org.apache.gravitino.it.shared-slot | xargs -r docker rm -f
