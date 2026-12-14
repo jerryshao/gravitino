@@ -54,7 +54,7 @@ import org.testcontainers.containers.Container.ExecResult;
 /** Integration tests for Hive catalog view CRUD operations. */
 @Tag("gravitino-docker-test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(1)
+@ContainerGroup(4)
 public class CatalogHiveViewIT extends BaseIT {
 
   private static final String PROVIDER = "hive";

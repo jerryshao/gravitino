@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.Container;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(3)
+@ContainerGroup(2)
 public class CatalogHiveS3IT extends CatalogHive3IT {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CatalogHiveS3IT.class);

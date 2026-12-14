@@ -36,7 +36,7 @@ import org.testcontainers.utility.MountableFile;
 
 @EnabledIf(value = "isGCSConfigured", disabledReason = "Google Cloud Storage(GCS) is not prepared.")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(3)
+@ContainerGroup(2)
 public class CatalogHiveGCSIT extends CatalogHive2IT {
 
   private static final String GCS_BUCKET_NAME = System.getenv("GCS_BUCKET_NAME");

@@ -39,7 +39,7 @@ import org.testcontainers.containers.Container.ExecResult;
 
 @Tag("gravitino-docker-test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(2)
+@ContainerGroup(1)
 public class CatalogHive3IT extends CatalogHive2IT {
 
   @Override

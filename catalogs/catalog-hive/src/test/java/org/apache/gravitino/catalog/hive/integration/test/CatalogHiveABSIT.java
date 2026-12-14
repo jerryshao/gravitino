@@ -40,7 +40,7 @@ import org.junit.jupiter.api.condition.EnabledIf;
     value = "isAzureBlobStorageConfigured",
     disabledReason = "Azure Blob Storage is not prepared.")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(3)
+@ContainerGroup(2)
 public class CatalogHiveABSIT extends CatalogHive2IT {
 
   private static final String ABS_BUCKET_NAME = System.getenv("ABS_CONTAINER_NAME");

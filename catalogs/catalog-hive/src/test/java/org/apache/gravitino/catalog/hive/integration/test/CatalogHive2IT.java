@@ -132,7 +132,7 @@ import org.slf4j.LoggerFactory;
 
 @Tag("gravitino-docker-test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(1)
+@ContainerGroup(4)
 public class CatalogHive2IT extends BaseIT {
   private static final Logger LOG = LoggerFactory.getLogger(CatalogHive2IT.class);
 

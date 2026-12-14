@@ -70,7 +70,7 @@ import org.junit.jupiter.api.TestInstance;
 
 @Tag("gravitino-docker-test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ContainerGroup(1)
+@ContainerGroup(4)
 public class ProxyCatalogHiveIT extends BaseIT {
 
   public static final String METALAKE_NAME =
