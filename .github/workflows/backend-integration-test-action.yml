@@ -100,7 +100,7 @@ jobs:
             ts=$(date -u +%s)
             free -m | awk -v t="$ts" '"'"'/^Mem:/{print t, "HOST total="$2, "used="$3, "avail="$7}'"'"'
             ps -C java -o rss= | awk -v t="$ts" '"'"'{s+=$1} END{print t, "JAVA rssMB="int(s/1024)}'"'"'
-            ps -C java -o rss=,args= | awk -v t="$ts" '"'"'{n="other"; if($0~/GradleDaemon/)n="gradle-daemon"; else if($0~/KotlinCompileDaemon/)n="kotlin-daemon"; else if($0~/GradleWorkerMain|Gradle Test Executor/)n="test-jvm"; else if($0~/GravitinoServer/)n="gravitino-server"; s[n]+=$1} END{for(k in s) print t, "JP", k"="int(s[k]/1024)}'"'"'
+            ps -C java -o rss=,args= | awk -v t="$ts" '"'"'{n="other"; if($0~/GradleDaemon/)n="gradle-daemon"; else if($0~/Kotlin[C]ompileDaemon/)n="kotlin-daemon"; else if($0~/GradleWorkerMain|Gradle Test Executor/)n="test-jvm"; else if($0~/GravitinoServer/)n="gravitino-server"; s[n]+=$1} END{for(k in s) print t, "JP", k"="int(s[k]/1024)}'"'"'
             docker stats --no-stream --format "{{.Name}}|{{.MemUsage}}" | sed "s/^/$ts CTR /"
             docker ps --format "{{.Names}}|{{.Image}}" | sed "s/^/$ts PS /"
             sleep 10
@@ -119,7 +119,7 @@ jobs:
           # Experiment: free the memory of the daemons the build step left behind, and run the
           # tests with a smaller Gradle daemon.
           ./gradlew --stop
-          pkill -f KotlinCompileDaemon || true
+          pkill -f '[K]otlinCompileDaemon' || true
           EXCLUDE_CONTRIB_TESTS=""
           for module in $(find catalogs-contrib -mindepth 1 -maxdepth 1 -type d -name 'catalog-*' -exec basename {} \; | sort); do
             EXCLUDE_CONTRIB_TESTS="$EXCLUDE_CONTRIB_TESTS -x :catalogs-contrib:$module:test"

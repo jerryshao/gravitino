@@ -116,6 +116,13 @@ public class ContainerSuite implements Closeable {
 
   // The environment variables the running `hiveContainer` was started with.
   private static volatile Map<String, String> hiveContainerEnv = ImmutableMap.of();
+  // The settings of the Hive container shared between test tasks.
+  private static final Map<String, String> SHARED_HIVE_ENV =
+      ImmutableMap.of(
+          HiveContainer.HIVE_RUNTIME_VERSION,
+          HiveContainer.HIVE2,
+          HiveContainer.ENABLE_SERDE_SCHEMA_TESTS,
+          "true");
   // Whether hiveContainer is kept running for the next test task instead of closed.
   private static volatile boolean hiveContainerShared;
 
@@ -170,8 +177,13 @@ public class ContainerSuite implements Closeable {
    * @param env the environment variables the Hive container needs
    */
   public void startHiveContainer(Map<String, String> env) {
+    // When containers are shared, a class that asks for the defaults gets the shared Hive 2
+    // container with the SerDe settings, and so does a class that asks for those settings: both use
+    // the same environment in the same order, so Testcontainers finds the shared container.
+    boolean sharing = SharedContainers.enabled(System.getenv(), network);
+    boolean shared = sharing && (env.isEmpty() || hasSameHiveSettings(env, SHARED_HIVE_ENV));
     ImmutableMap.Builder<String, String> builder = ImmutableMap.builder();
-    builder.putAll(env);
+    builder.putAll(shared ? SHARED_HIVE_ENV : env);
     builder.put("HADOOP_USER_NAME", "anonymous");
     Map<String, String> envVars = builder.build();
 
@@ -196,9 +208,6 @@ public class ContainerSuite implements Closeable {
                 .withHostName("gravitino-ci-hive")
                 .withEnvVars(envVars)
                 .withNetwork(network);
-        // Only the default settings are shared: every module that shares the container must ask
-        // for the same one.
-        boolean shared = env.isEmpty() && SharedContainers.enabled(System.getenv(), network);
         HiveContainer container =
             startMaybeShared(hiveBuilder.build(), shared, SharedContainers.HIVE_SLOT);
         hiveContainer = container;

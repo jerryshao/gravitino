@@ -119,8 +119,19 @@ public abstract class IcebergRESTServiceIT extends IcebergRESTServiceBaseIT {
     }
   }
 
+  /**
+   * Returns whether cleanup deletes the data files of the dropped tables.
+   *
+   * @return true to drop tables with PURGE
+   */
+  protected boolean purgeTablesOnCleanup() {
+    return true;
+  }
+
   private void purgeTable(String namespace, String table) {
-    sql(String.format("DROP TABLE %s.%s PURGE", namespace, table));
+    sql(
+        String.format(
+            "DROP TABLE %s.%s%s", namespace, table, purgeTablesOnCleanup() ? " PURGE" : ""));
   }
 
   private void purgeView(String namespace, String view) {
