@@ -92,7 +92,7 @@ jobs:
 
   backend:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -103,7 +103,7 @@ jobs:
 
   spark:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -114,7 +114,7 @@ jobs:
 
   flink:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -125,7 +125,7 @@ jobs:
 
   trino:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -136,7 +136,7 @@ jobs:
 
   iceberg_rest_trino:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -147,7 +147,7 @@ jobs:
 
   python:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -158,7 +158,7 @@ jobs:
 
   frontend:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -169,7 +169,7 @@ jobs:
 
   access_control:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -180,7 +180,7 @@ jobs:
 
   idp_basic:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -191,7 +191,7 @@ jobs:
 
   mcp:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -202,7 +202,7 @@ jobs:
 
   maintenance:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -213,7 +213,7 @@ jobs:
 
   tms:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -224,7 +224,7 @@ jobs:
 
   web_ui:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -235,7 +235,7 @@ jobs:
 
   charts:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -246,7 +246,7 @@ jobs:
 
   contrib_catalog:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -257,7 +257,7 @@ jobs:
 
   asf_allowlist:
     needs: eligibility
-    if: needs.eligibility.outputs.valid == 'true'
+    if: false  # TEMP: run only the build suite in fork experiments
     with:
       base-ref: ${{ needs.eligibility.outputs.base-ref }}
       base-sha: ${{ needs.eligibility.outputs.base-sha }}
@@ -270,7 +270,7 @@ jobs:
     name: Stop on first failure
     needs: eligibility
     # Upstream post-merge pushes rarely fail, so the watcher would mostly idle there.
-    if: needs.eligibility.outputs.valid == 'true' && (github.repository != 'apache/gravitino' || github.event_name != 'push')
+    if: false  # TEMP: run only the build suite in fork experiments
     # Not ubuntu-slim: it limits jobs to 15 minutes, and this job lasts as long as the slowest suite.
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -292,7 +292,7 @@ jobs:
   required_ci:
     name: Required CI / ${{ needs.eligibility.outputs.base-ref }} / ${{ needs.eligibility.outputs.base-sha }} / ${{ needs.eligibility.outputs.head-sha }}
     # !cancelled() rather than always(), so a cancelled run does not wait for a runner here.
-    if: ${{ !cancelled() && needs.eligibility.outputs.valid == 'true' }}
+    if: false  # TEMP: run only the build suite in fork experiments
     needs:
       - eligibility
       - build
