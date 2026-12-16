@@ -215,9 +215,6 @@ jobs:
         with:
           java-version: ${{ matrix.java-version }}
 
-      - name: Test publish to local
-        run: ./gradlew publishToMavenLocal -PskipWeb=true -x test
-
       - name: Free up disk space
         run: |
           dev/ci/util_free_space.sh
@@ -233,10 +230,13 @@ jobs:
           [ -s "$deb" ] || { echo "Could not download $deb from any mirror" >&2; exit 1; }
           sudo dpkg -i "$deb"
 
+      # publishToMavenLocal runs in the same Gradle invocation as the build, so its compile, jar and
+      # Javadoc tasks share the work and overlap with the tests instead of running as a step first.
       - name: Build with Gradle
         run: |
           if [ "${{ needs.changes.outputs.maintenance_module_only_changes }}" = "true" ]; then
             ./gradlew \
+              publishToMavenLocal \
               :maintenance:maintenance-common:build \
               :maintenance:optimizer-api:build \
               :maintenance:updaters:build \
@@ -250,7 +250,9 @@ jobs:
 
           gradle_args=(
             build
-            --max-workers=2
+            publishToMavenLocal
+            # At most two test JVMs at once; other tasks use every worker.
+            -PmaxParallelTestTasks=2
             -PskipWeb=true
             -PskipITs
             -PskipDockerTests=false
