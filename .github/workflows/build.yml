@@ -148,6 +148,33 @@ jobs:
         run: |
           ./gradlew assemble -PskipWeb=true
 
+  # Checks that every module publishes, on its own runner so the build job does not wait for it.
+  # It is not part of the build job's Gradle invocation: several tasks copy jars into build/libs,
+  # next to the jars publishing reads, without declaring dependencies on each other.
+  publish-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: changes
+    if: needs.changes.outputs.source_changes == 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checkout-and-sync
+        with:
+          base-ref: ${{ inputs.base-ref }}
+          base-sha: ${{ inputs.base-sha }}
+          head-repository: ${{ inputs.head-repository }}
+          head-sha: ${{ inputs.head-sha }}
+          sync: ${{ inputs.sync }}
+
+      - uses: ./.github/actions/setup-java-toolchains
+        with:
+          java-version: 17
+
+      - name: Test publish to local
+        run: ./gradlew publishToMavenLocal -PskipWeb=true -x test
+
   # To check the spark-connector is compatible with scala2.13
   spark-connector-build:
     runs-on: ubuntu-latest
@@ -230,13 +257,10 @@ jobs:
           [ -s "$deb" ] || { echo "Could not download $deb from any mirror" >&2; exit 1; }
           sudo dpkg -i "$deb"
 
-      # publishToMavenLocal runs in the same Gradle invocation as the build, so its compile, jar and
-      # Javadoc tasks share the work and overlap with the tests instead of running as a step first.
       - name: Build with Gradle
         run: |
           if [ "${{ needs.changes.outputs.maintenance_module_only_changes }}" = "true" ]; then
             ./gradlew \
-              publishToMavenLocal \
               :maintenance:maintenance-common:build \
               :maintenance:optimizer-api:build \
               :maintenance:updaters:build \
@@ -250,7 +274,6 @@ jobs:
 
           gradle_args=(
             build
-            publishToMavenLocal
             # At most two test JVMs at once; other tasks use every worker.
             -PmaxParallelTestTasks=2
             -PskipWeb=true
