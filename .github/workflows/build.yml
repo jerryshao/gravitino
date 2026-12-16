@@ -277,6 +277,16 @@ jobs:
 
           ./gradlew "${gradle_args[@]}"
 
+      # TEMP: keep the Hive test output to time the container start-up.
+      - name: Upload hive-metastore-common test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hive-metastore-common-test-results
+          path: catalogs/hive-metastore-common/build/test-results/test
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Upload coverage data
         if: steps.build-checkout.outputs.pull-request == 'true'
         uses: actions/upload-artifact@v7
